@@ -749,3 +749,110 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+.theme-toggle {
+    align-self: center;
+}
+
+.theme-toggle label {
+    position: relative;
+    display: block;
+    width: 52px;
+    height: 28px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    cursor: pointer;
+}
+
+.theme-toggle input {
+    position: absolute;
+    opacity: 0;
+}
+
+.theme-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.theme-toggle label::after {
+    content: "☀";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fcd574;
+    color: #503600;
+}
+
+.theme-toggle label:has(input:checked) {
+    background: #475569;
+}
+
+.theme-toggle label:has(input:checked)::after {
+    content: "☾";
+    transform: translateX(24px);
+    background: #7dd3fc;
+    color: #0c2d49;
+}
+
+.theme-toggle label:has(input:focus-visible) {
+    outline: 2px solid #3b82f6;
+    outline-offset: 3px;
+}
+
+:root:has(.theme-dark) {
+    color-scheme: dark;
+    color: #e2e8f0;
+    background: #0f172a;
+}
+
+:root:has(.theme-dark) body {
+    background: #0f172a;
+}
+
+.theme-dark :is(
+    .dashboard-header, .metric-card, .panel, .sensor-status-card,
+    .sensor-overview-card, .session-summary-item, .view-controls, .view-settings
+) {
+    background: #1e293b;
+}
+
+.theme-dark :is(.signal-selector, .event-row, .trend-order-button) {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+.theme-dark .trend-order-button:hover {
+    background: #475569;
+}
+
+.theme-dark :is(
+    .dashboard-subtitle, .status-label, .metric-label, .last-update-row,
+    .panel-description, .sensor-overview-title, .sensor-overview-metric-label,
+    .battery-voltage, .event-time, .event-sample, .empty-state
+) {
+    color: #b5c2d4;
+}
+
+.theme-dark :is(.sensor-overview-value, .battery-percent, .view-settings-summary) {
+    color: #f1f5f9;
+}
+
+.dashboard-shell.theme-dark {
+    --Dash-Text-Strong: #f1f5f9;
+    --Dash-Text-Primary: #e2e8f0;
+    --Dash-Text-Disabled: #b5c2d4;
+
+    --Dash-Fill-Inverse-Strong: #273449;
+    --Dash-Fill-Disabled: #53647c;
+    --Dash-Fill-Primary-Hover: #334155;
+    --Dash-Fill-Interactive-Strong: #b692f6;
+    --Dash-Stroke-Strong: #64748b;
+}

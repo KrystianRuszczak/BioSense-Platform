@@ -99,6 +99,18 @@ def create_dashboard_app(live_store: LiveTelemetryStore, session_store: LiveSess
     app = Dash(__name__, assets_folder=str(assets_dir), title="BioSense Dashboard", update_title="",)
 
     app.layout = _build_layout(live_store=live_store, session_store=session_store)
+    
+    app.clientside_callback(
+        """
+        function (selection) {
+            return selection?.includes("dark")
+                ? "dashboard-shell theme-dark"
+                : "dashboard-shell";
+        }
+        """,
+        Output("dashboard-shell", "className"),
+        Input("theme-toggle", "value"),
+    )
 
     _register_callbacks(app=app, live_store=live_store, session_store=session_store)
 
@@ -114,6 +126,7 @@ def _build_layout(live_store: LiveTelemetryStore, session_store: LiveSessionStor
     result_text, result_class = live_session_result(session_snapshot)
 
     return html.Div(
+            id="dashboard-shell",
             className="dashboard-shell",
             children=[
                 dcc.Interval(id="dashboard-refresh", interval=REFRESH_INTERVAL_MS, n_intervals=0,),
@@ -130,8 +143,19 @@ def _build_layout(live_store: LiveTelemetryStore, session_store: LiveSessionStor
                                     _status_group(label="Device", value_id="device-status"),
                                     _status_group(label="Session", value_id="session-status"),
                                     _battery_status(),
+                                    dcc.Checklist(
+                                        id="theme-toggle",
+                                        options=[{
+                                            "label": html.Span("Dark mode", className="theme-toggle-label"),
+                                            "value": "dark",
+                                        }],
+                                        value=[],
+                                        persistence=True,
+                                        persistence_type="local",
+                                        className="theme-toggle",
+                                    )
                                 ],
-                            )
+                            ),
                         ]
                 ),
                 html.Div(
@@ -518,6 +542,7 @@ def _register_callbacks(app: Dash, live_store: LiveTelemetryStore, session_store
             {"type": "window-slider", "panel": "temperature"},
             "value",
         ),
+        Input("theme-toggle", "value"),
         
     )
 
@@ -532,6 +557,7 @@ def _register_callbacks(app: Dash, live_store: LiveTelemetryStore, session_store
         temp_object_win_s: int,
         temp_ambient_win_s: int,
         temperature_win_s: int,
+        theme_selection: list[str] | None,
     ) -> tuple[object, ...]:
         snapshot = live_store.snapshot()
 
@@ -606,7 +632,8 @@ def _register_callbacks(app: Dash, live_store: LiveTelemetryStore, session_store
 
         metrics_are_stale = (health.metrics_stale or (health.device_state is LiveDeviceState.OFFLINE))
         
-        return (
+        
+        figures = (
             build_ecg_figure(snapshot=snapshot, signal_kind=selected_signal, is_stale=ecg_is_stale, window_s=ecg_win_s),
             build_gsr_figure(snapshot=snapshot, is_stale=gsr_is_stale, window_s=gsr_win_s),
             build_metric_figure(snapshot, title="ECG heart rate", y_axis_title="Heart rate [bpm]", value_getter=_ecg_bpm_val, is_stale=metrics_are_stale, window_s=ecg_bpm_win_s),
@@ -615,6 +642,14 @@ def _register_callbacks(app: Dash, live_store: LiveTelemetryStore, session_store
             build_metric_figure(snapshot, title="Object temperature", y_axis_title="Temperature [°C]", value_getter=_object_temp_val, is_stale=metrics_are_stale, window_s=temp_object_win_s),
             build_metric_figure(snapshot, title="Ambient temperature", y_axis_title="Temperature [°C]", value_getter=_ambient_temp_val, is_stale=metrics_are_stale, window_s=temp_ambient_win_s),
             build_temperature_figure(snapshot, is_stale=metrics_are_stale, window_s=temperature_win_s),
+        )
+            
+        if "dark" in (theme_selection or []):
+            for figure in figures:
+                figure.update_layout(template="plotly_dark")
+                
+        return (
+            *figures,
             device_text,
             device_class,
             battery_percent,
