@@ -36,6 +36,8 @@ class metrics_message:
     max_finger: bool
 
     ui_flags: int
+    
+    ecg_poor_signal: bool = False
 
 @dataclass(frozen=True, slots=True)
 class event_message:

@@ -55,7 +55,7 @@ TREND_PANEL_ORDER = (
 TREND_PANEL_KEYS = set(TREND_PANEL_ORDER)
 
 def _ecg_bpm_val(message: metrics_message,) -> int | None:
-    if message.leads_off or message.ecg_bpm <= 0:
+    if message.leads_off or message.ecg_poor_signal or message.ecg_bpm <= 0:
         return None
     
     return message.ecg_bpm
@@ -619,7 +619,7 @@ def _register_callbacks(app: Dash, live_store: LiveTelemetryStore, session_store
             temperature = "STALE"
             ambient_temperature = "STALE"
         else:
-            bpm = (format_optional_number(metrics.ecg_bpm, suffix=" bpm") if (not metrics.leads_off and metrics.ecg_bpm > 0) else "-")
+            bpm = format_optional_number(_ecg_bpm_val(metrics), suffix=" bpm")
             max_bpm = (format_optional_number(metrics.max_bpm, suffix=" bpm") if (metrics.max_finger and metrics.max_bpm > 0) else "-")
             gsr = (format_optional_number(metrics.gsr_conductance_us, suffix=" µS", precision=2,) if metrics.gsr_valid else "-")
             spo2 = (format_optional_number(metrics.spo2, suffix=" %", precision=1) if metrics.spo2_valid else "-")

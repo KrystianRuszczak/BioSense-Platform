@@ -72,6 +72,7 @@ class MessageParser:
             sample=self._require_int(data, "sample", minimum=0,),
             ecg_bpm = self._require_int(data, "ecg_bpm", minimum=0,),
             leads_off=self._require_bool(data, "leads_off",),
+            ecg_poor_signal=(self._require_bool(data, "ecg_poor_signal") if "ecg_poor_signal" in data else False),
             gsr=self._require_int(data, "gsr", minimum=0, maximum=4095),
             gsr_resistance_ohm=self._require_float(data, "gsr_resistance_ohm"),
             gsr_conductance_us=self._require_float(data, "gsr_conductance_us"),

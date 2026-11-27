@@ -153,6 +153,9 @@ def ecg_sensor_status(snapshot: live_telemetry_snapshot) -> SensorStatus:
 
     if metrics.leads_off:
         return ("LEADS OFF", "status-badge status-warning")
+    
+    if metrics.ecg_poor_signal:
+        return ("POOR SIGNAL", "status-badge status-warning")
 
     return ("CONNECTED", "status-badge status-online")
 
